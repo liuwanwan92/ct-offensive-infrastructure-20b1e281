@@ -53,3 +53,14 @@ This folders contains code related to [Part 2](https://www.marcolancini.it/2019/
 | # | Action               | Command     |
 | --| ----                 | ----------- |
 | 1 | Destroy the Vagrant machines | `host:~/hashistack ❯ vagrant destroy` |
+
+
+## Regression Testing
+
+Automated tests are available in [`../tests/`](../tests/README.md):
+
+```bash
+cd ../tests
+make test-vagrant    # Run all suites via Vagrant SSH
+bash run_tests.sh "" vagrant
+```

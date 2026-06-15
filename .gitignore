@@ -11,3 +11,7 @@
 # Temp files
 .DS_Store
 *.pyc
+
+# Test reports
+hashistack/tests/reports/*
+!hashistack/tests/reports/.gitkeep
