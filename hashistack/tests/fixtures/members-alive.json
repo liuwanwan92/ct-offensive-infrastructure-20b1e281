@@ -1,0 +1,4 @@
+[
+  {"Name": "TESTING-NODE1", "Addr": "10.10.100.11", "Port": 8301, "Status": 1, "Tags": {"role": "consul"}},
+  {"Name": "TESTING-NODE2", "Addr": "10.10.100.12", "Port": 8301, "Status": 1, "Tags": {"role": "node"}}
+]

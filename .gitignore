@@ -11,3 +11,7 @@
 # Temp files
 .DS_Store
 *.pyc
+
+# HashiStack regression suite: local config may carry ACL tokens / IPs.
+# Ship config.env.example; keep the real config.env out of git.
+hashistack/tests/config.env

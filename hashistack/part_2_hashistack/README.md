@@ -53,3 +53,16 @@ This folders contains code related to [Part 2](https://www.marcolancini.it/2019/
 | # | Action               | Command     |
 | --| ----                 | ----------- |
 | 1 | Destroy the Vagrant machines | `host:~/hashistack ❯ vagrant destroy` |
+
+
+## Regression validation
+
+Read-only validation of an already-deployed stack (Consul leader/members, Vault seal
+status, Nomad node count, Traefik `/ping`) lives in [`../tests/`](../tests/). Node IPs
+and counts are auto-derived from `playbooks/inventory/hosts`; a sealed Vault is a
+warning by default (this lab unseals manually):
+
+```sh
+hashistack/tests/ $ bash validate_hashistack.sh                # sealed Vault -> WARN
+hashistack/tests/ $ bash validate_hashistack.sh --strict-vault # sealed Vault -> FAIL
+```

@@ -1,0 +1,61 @@
+name: regression-lint
+
+# Static + pure-logic gate for the HashiStack regression suite
+# (hashistack/tests/). Everything here is infra-free: no docker, no vagrant,
+# no network -- so it is safe to run on every push / PR.
+#
+#   1. shellcheck   - lint every tests/ bash script
+#   2. bash -n      - syntax-check the tests scripts AND the deploy run.sh files
+#   3. selftest.sh  - feed fixtures/ through the lib parsers and assert every
+#                     classification (the e2e scenarios stay manual)
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          # kubernetes/ is an uninitialized submodule and out of scope.
+          submodules: false
+
+      - name: Install shellcheck
+        run: sudo apt-get update && sudo apt-get install -y shellcheck
+
+      - name: shellcheck (tests/)
+        working-directory: hashistack/tests
+        # -x follows the `# shellcheck source=...` directives into lib/;
+        # -P SCRIPTDIR resolves them relative to each script's own directory
+        # (scenarios/ source ../lib, validators source lib).
+        run: shellcheck -x -P SCRIPTDIR lib/*.sh ./*.sh scenarios/*.sh
+
+      - name: bash -n (tests/ + deploy run.sh)
+        run: |
+          set -eu
+          rc=0
+          while IFS= read -r f; do
+            echo "bash -n $f"
+            bash -n "$f" || rc=1
+          done < <(find hashistack/tests -name '*.sh' -type f)
+          for f in \
+            hashistack/part_1_consul/consul_setup/consul_server/run.sh \
+            hashistack/part_1_consul/consul_setup_tls/consul_server/run.sh; do
+            if [ -f "$f" ]; then
+              echo "bash -n $f"
+              bash -n "$f" || rc=1
+            fi
+          done
+          exit "$rc"
+
+      - name: selftest (pure-logic, no infra)
+        working-directory: hashistack/tests
+        env:
+          CI: "true"   # forces plain (no-ANSI) output in common.sh
+        run: bash selftest.sh
